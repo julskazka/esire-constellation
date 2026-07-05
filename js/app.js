@@ -204,54 +204,97 @@ function renderDimmers() {
 
   Object.values(state.stars).forEach(star => {
     const sliderDiv = document.createElement('div');
-    sliderDiv.className = 'space-y-1';
+    sliderDiv.className = 'space-y-2';
     sliderDiv.innerHTML = `
-      <div class="flex justify-between items-end mb-1 font-orbitron">
+      <div class="flex justify-between items-start mb-1 font-orbitron">
         <div class="flex flex-col flex-1 pr-4">
           <span class="flex items-center space-x-2.5 font-black uppercase tracking-wider text-sm sm:text-base" style="color: ${star.color}">
-            <span class="w-3 h-3 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
+            <span class="w-3.5 h-3.5 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
             <span>${star.name}</span>
           </span>
-          <span class="text-xs sm:text-sm text-slate-300 font-sans mt-0.5 leading-normal">${star.sub}</span>
+          <span class="text-sm sm:text-base text-slate-200 font-sans mt-1.5 leading-relaxed">${star.sub}</span>
         </div>
-        <span class="text-slate-200 font-black text-sm sm:text-base shrink-0" id="value-display-${star.id}">${star.value}%</span>
       </div>
-      <div class="relative flex items-center">
-        <input 
-          type="range" 
-          id="slider-${star.id}" 
-          min="0" 
-          max="100" 
-          value="${star.value}" 
-          class="neon-slider w-full cursor-pointer"
-          style="--slider-color: ${star.color}"
-        />
+      
+      <div class="flex items-center space-x-3 bg-space-deep/60 rounded-xl p-2 border border-space-border/40 shadow-inner">
+        <!-- Кнопка Минус -->
+        <button 
+          type="button" 
+          id="btn-minus-${star.id}" 
+          class="w-10 h-10 rounded-full border flex items-center justify-center text-slate-300 font-black hover:text-white hover:bg-white/5 active:scale-95 transition-all text-xl select-none"
+          style="border-color: ${star.color}40;"
+        >
+          −
+        </button>
+
+        <!-- Ползунок -->
+        <div class="flex-1 relative flex items-center">
+          <input 
+            type="range" 
+            id="slider-${star.id}" 
+            min="0" 
+            max="100" 
+            value="${star.value}" 
+            class="neon-slider w-full cursor-pointer"
+            style="--slider-color: ${star.color}"
+          />
+        </div>
+
+        <!-- Кнопка Плюс -->
+        <button 
+          type="button" 
+          id="btn-plus-${star.id}" 
+          class="w-10 h-10 rounded-full border flex items-center justify-center text-slate-300 font-black hover:text-white hover:bg-white/5 active:scale-95 transition-all text-xl select-none"
+          style="border-color: ${star.color}40;"
+        >
+          +
+        </button>
+
+        <!-- Проценты -->
+        <span class="text-slate-100 font-black font-orbitron text-base sm:text-lg w-14 text-right shrink-0" id="value-display-${star.id}">
+          ${star.value}%
+        </span>
       </div>
     `;
     container.appendChild(sliderDiv);
 
-    // Слушатель событий слайдера
+    // Слушатели событий
+    const btnMinus = sliderDiv.querySelector(`#btn-minus-${star.id}`);
+    const btnPlus = sliderDiv.querySelector(`#btn-plus-${star.id}`);
     const sliderInput = sliderDiv.querySelector('input[type="range"]');
-    sliderInput.addEventListener('input', (e) => {
+
+    const updateValue = (newValue) => {
+      const clampedValue = Math.min(100, Math.max(0, newValue));
       const prevVal = star.value;
-      const value = parseInt(e.target.value);
-      star.value = value;
+      star.value = clampedValue;
 
-      // Обновляем числовое значение на экране
-      document.getElementById(`value-display-${star.id}`).innerText = `${value}%`;
+      sliderInput.value = clampedValue;
+      document.getElementById(`value-display-${star.id}`).innerText = `${clampedValue}%`;
 
-      // Haptic-отдача при переходе порога или изменении значения
-      if (prevVal === 0 && value > 0) {
+      // Haptic-отдача
+      if (prevVal === 0 && clampedValue > 0) {
         window.notibot?.hapticSelection();
-      } else if (Math.abs(value - prevVal) >= 10) {
+      } else if (Math.abs(clampedValue - prevVal) >= 10) {
         window.notibot?.hapticImpact('light');
       }
 
-      // Перерисовываем карту звезд
       drawMap('star-map');
-
-      // Проверяем, сколько звезд зажжено (значение > 0)
       updateCreateButtonState();
+    };
+
+    btnMinus.addEventListener('click', () => {
+      updateValue(star.value - 10);
+      window.notibot?.hapticImpact('soft');
+    });
+
+    btnPlus.addEventListener('click', () => {
+      updateValue(star.value + 10);
+      window.notibot?.hapticImpact('soft');
+    });
+
+    sliderInput.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value);
+      updateValue(val);
     });
   });
 }
@@ -481,7 +524,7 @@ function renderResults(dominantId) {
       <div class="flex justify-between items-end font-orbitron">
         <div class="flex flex-col flex-1 pr-4">
           <span class="font-bold uppercase tracking-wider text-xs sm:text-sm" style="color: ${star.color}">${star.name}</span>
-          <span class="text-xs sm:text-sm text-slate-300 font-sans mt-0.5 leading-normal">${star.sub}</span>
+          <span class="text-sm sm:text-base text-slate-200 font-sans mt-0.5 leading-normal">${star.sub}</span>
         </div>
         <span class="font-black text-slate-100 text-sm sm:text-base shrink-0">${percent}%</span>
       </div>
