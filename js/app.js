@@ -10,6 +10,7 @@ const state = {
     visual: { 
       id: 'visual', 
       name: 'Визуал', 
+      sub: 'свет, белье, визуальный контакт, атмосфера будуара',
       color: '#ff007f', 
       value: 0, 
       x: 200, 
@@ -21,6 +22,7 @@ const state = {
     auditory: { 
       id: 'auditory', 
       name: 'Слух', 
+      sub: 'шепот, тембр голоса, музыка, Dirty Talk (разговоры)',
       color: '#00f3ff', 
       value: 0, 
       x: 290, 
@@ -32,6 +34,7 @@ const state = {
     tactile: { 
       id: 'tactile', 
       name: 'Тактильность', 
+      sub: 'касания, массаж, текстуры (шелк/перья), лед/воск',
       color: '#ffd700', 
       value: 0, 
       x: 256, 
@@ -43,6 +46,7 @@ const state = {
     roles: { 
       id: 'roles', 
       name: 'Роли', 
+      sub: 'игры разума, ролевые сценарии, доминирование/подчинение',
       color: '#b026ff', 
       value: 0, 
       x: 144, 
@@ -54,6 +58,7 @@ const state = {
     tech: { 
       id: 'tech', 
       name: 'Технологии', 
+      sub: 'смарт-игрушки, современные секс-девайсы, технологии',
       color: '#39ff14', 
       value: 0, 
       x: 110, 
@@ -201,12 +206,15 @@ function renderDimmers() {
     const sliderDiv = document.createElement('div');
     sliderDiv.className = 'space-y-1';
     sliderDiv.innerHTML = `
-      <div class="flex justify-between items-center text-base sm:text-lg font-orbitron mb-1">
-        <span class="flex items-center space-x-2.5 font-black uppercase tracking-wider" style="color: ${star.color}">
-          <span class="w-3 h-3 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
-          <span>${star.name}</span>
-        </span>
-        <span class="text-slate-200 font-black" id="value-display-${star.id}">${star.value}%</span>
+      <div class="flex justify-between items-end mb-1 font-orbitron">
+        <div class="flex flex-col">
+          <span class="flex items-center space-x-2.5 font-black uppercase tracking-wider text-sm sm:text-base" style="color: ${star.color}">
+            <span class="w-3 h-3 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
+            <span>${star.name}</span>
+          </span>
+          <span class="text-[10px] sm:text-xs text-slate-400 font-sans mt-0.5">${star.sub}</span>
+        </div>
+        <span class="text-slate-200 font-black text-sm sm:text-base" id="value-display-${star.id}">${star.value}%</span>
       </div>
       <div class="relative flex items-center">
         <input 
@@ -470,11 +478,14 @@ function renderResults(dominantId) {
     const statRow = document.createElement('div');
     statRow.className = 'space-y-1.5';
     statRow.innerHTML = `
-      <div class="flex justify-between items-center text-sm sm:text-base font-orbitron">
-        <span class="font-bold uppercase tracking-wider text-xs sm:text-sm" style="color: ${star.color}">${star.name}</span>
-        <span class="font-black text-slate-100">${percent}%</span>
+      <div class="flex justify-between items-end font-orbitron">
+        <div class="flex flex-col">
+          <span class="font-bold uppercase tracking-wider text-xs sm:text-sm" style="color: ${star.color}">${star.name}</span>
+          <span class="text-[10px] sm:text-xs text-slate-400 font-sans mt-0.5">${star.sub}</span>
+        </div>
+        <span class="font-black text-slate-100 text-sm sm:text-base">${percent}%</span>
       </div>
-      <div class="h-2.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/40">
+      <div class="h-2.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/40 mt-1">
         <div class="h-full rounded-full transition-all duration-1000" 
              style="width: ${percent}%; background-color: ${star.color}; box-shadow: 0 0 12px ${star.color}">
         </div>
