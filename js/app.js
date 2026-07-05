@@ -207,14 +207,14 @@ function renderDimmers() {
     sliderDiv.className = 'space-y-1';
     sliderDiv.innerHTML = `
       <div class="flex justify-between items-end mb-1 font-orbitron">
-        <div class="flex flex-col">
+        <div class="flex flex-col flex-1 pr-4">
           <span class="flex items-center space-x-2.5 font-black uppercase tracking-wider text-sm sm:text-base" style="color: ${star.color}">
             <span class="w-3 h-3 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
             <span>${star.name}</span>
           </span>
-          <span class="text-[10px] sm:text-xs text-slate-400 font-sans mt-0.5">${star.sub}</span>
+          <span class="text-xs sm:text-sm text-slate-300 font-sans mt-0.5 leading-normal">${star.sub}</span>
         </div>
-        <span class="text-slate-200 font-black text-sm sm:text-base" id="value-display-${star.id}">${star.value}%</span>
+        <span class="text-slate-200 font-black text-sm sm:text-base shrink-0" id="value-display-${star.id}">${star.value}%</span>
       </div>
       <div class="relative flex items-center">
         <input 
@@ -479,11 +479,11 @@ function renderResults(dominantId) {
     statRow.className = 'space-y-1.5';
     statRow.innerHTML = `
       <div class="flex justify-between items-end font-orbitron">
-        <div class="flex flex-col">
+        <div class="flex flex-col flex-1 pr-4">
           <span class="font-bold uppercase tracking-wider text-xs sm:text-sm" style="color: ${star.color}">${star.name}</span>
-          <span class="text-[10px] sm:text-xs text-slate-400 font-sans mt-0.5">${star.sub}</span>
+          <span class="text-xs sm:text-sm text-slate-300 font-sans mt-0.5 leading-normal">${star.sub}</span>
         </div>
-        <span class="font-black text-slate-100 text-sm sm:text-base">${percent}%</span>
+        <span class="font-black text-slate-100 text-sm sm:text-base shrink-0">${percent}%</span>
       </div>
       <div class="h-2.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/40 mt-1">
         <div class="h-full rounded-full transition-all duration-1000" 
