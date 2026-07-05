@@ -3,13 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>My Vibe App</title>
+  <title>Созвездие Ощущений — Карта твоих желаний</title>
 
-  <!--
-    🔒 Content Security Policy — разрешаем скрипты только с известных CDN.
-    При добавлении нового CDN — добавь его домен в script-src.
-    При подключении Notibot Bridge добавь: notibot.ru
-  -->
+  <!-- Content Security Policy -->
   <meta http-equiv="Content-Security-Policy"
         content="
           default-src 'self';
@@ -26,13 +22,39 @@
           connect-src 'self' https:;
         " />
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Inter (body) & Orbitron (futuristic headers/stats) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            orbitron: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              deep: '#070714',
+              card: '#0b0c20',
+              border: '#1e1f38',
+            },
+            neon: {
+              pink: '#ff007f',
+              cyan: '#00f3ff',
+              purple: '#b026ff',
+              gold: '#ffd700',
+              green: '#39ff14',
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
@@ -40,18 +62,216 @@
   <!-- Стили проекта -->
   <link rel="stylesheet" href="./css/styles.css" />
 
-  <!--
-    💡 Notibot Bridge подключается здесь если нужна интеграция с Notibot.
-    Используй скилл "Notibot Bridge" — агент добавит строку ниже:
-    <script src="./js/notibot-bridge.js"></script>
-  -->
+  <!-- Notibot Bridge (Haptics & User Data) -->
+  <script src="./js/notibot-bridge.js"></script>
 </head>
-<body>
+<body class="bg-space-deep text-slate-100 min-h-screen overflow-x-hidden relative selection:bg-neon-pink selection:text-white">
 
-  <!-- Корневой элемент приложения -->
-  <div id="app"></div>
+  <!-- Фоновые космические эффекты (мерцание и звезды будут реализованы через CSS) -->
+  <div class="stars-bg absolute inset-0 pointer-events-none z-0"></div>
+  <div class="nebula-bg absolute inset-0 pointer-events-none z-0 opacity-40"></div>
 
-  <!-- Точка входа (ES Module) -->
+  <!-- Корневой контейнер -->
+  <div id="app" class="relative z-10 flex flex-col min-h-screen max-w-xl mx-auto px-4 safe-top safe-bottom">
+
+    <!-- 1. ПРИВЕТСТВЕННЫЙ ЭКРАН -->
+    <section id="screen-welcome" class="flex-1 flex flex-col justify-between py-8 text-center fade-in">
+      <div class="my-auto space-y-6">
+        <!-- Анимированный логотип/арт -->
+        <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 bg-gradient-to-tr from-neon-pink via-neon-purple to-neon-cyan rounded-full filter blur-xl opacity-20 pulse"></div>
+          <div class="logo-glow w-36 h-36 rounded-full border border-neon-cyan/30 flex items-center justify-center relative animate-[spin_40s_linear_infinite]">
+            <div class="w-24 h-24 rounded-full border border-dashed border-neon-pink/40 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-8 h-8 text-neon-gold animate-pulse"></i>
+            </div>
+            <!-- Декоративные мелкие звездочки на границах логотипа -->
+            <span class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 w-2 h-2 rounded-full bg-neon-cyan shadow-[0_0_8px_#00f3ff]"></span>
+            <span class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1 w-2 h-2 rounded-full bg-neon-pink shadow-[0_0_8px_#ff007f]"></span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h1 class="text-4xl sm:text-5xl font-black tracking-widest font-orbitron bg-clip-text text-transparent bg-gradient-to-r from-neon-cyan via-purple-400 to-neon-pink uppercase drop-shadow-[0_0_15px_rgba(176,38,255,0.4)]">
+            Созвездие<br>Ощущений
+          </h1>
+          <p class="text-base font-bold tracking-wider text-neon-gold/80 font-orbitron uppercase">Desire Constellation</p>
+        </div>
+
+        <p class="text-slate-200 text-base sm:text-lg max-w-md mx-auto leading-relaxed px-4">
+          Зажги 5 звезд твоей чувствительности на интерактивном небе. Соедини их в созвездие желаний и открой свой космический профиль удовольствия.
+        </p>
+      </div>
+
+      <div class="space-y-4 px-4">
+        <button id="btn-start" class="btn-primary w-full py-4.5 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink rounded-xl text-white text-base sm:text-lg font-bold tracking-wider font-orbitron shadow-[0_0_20px_rgba(176,38,255,0.4)] hover:shadow-[0_0_25px_rgba(0,243,255,0.6)] transition-all duration-300 btn-press">
+          НАЧАТЬ СОНАСТРОЙКУ
+        </button>
+        <p class="text-sm text-slate-500 font-medium">Займет не более 2 минут</p>
+      </div>
+    </section>
+
+    <!-- 2. ИНТЕРАКТИВНЫЙ ЭКРАН КАРТЫ -->
+    <section id="screen-interactive" class="flex-1 flex flex-col justify-between py-6 hidden fade-in">
+      <!-- Шапка -->
+      <div class="text-center mb-4 space-y-2 flex flex-col items-center">
+        <h2 class="text-2xl font-bold font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan to-neon-pink">Карта Твоих Чувств</h2>
+        <!-- Живая подсказка прогресса созвездия -->
+        <div id="constellation-progress" class="text-xs sm:text-sm font-bold text-neon-gold font-orbitron uppercase tracking-wider animate-pulse py-1.5 px-4 bg-neon-gold/10 border border-neon-gold/20 rounded-full inline-block transition-all duration-300">
+          Зажгите минимум 2 звезды (активно: 0/5)
+        </div>
+      </div>
+
+      <!-- Контейнер для SVG Звездного Неба -->
+      <div class="relative w-full aspect-square max-w-[400px] mx-auto rounded-2xl bg-space-card/40 border border-space-border/50 overflow-hidden shadow-[inset_0_0_30px_rgba(7,7,20,0.8)] flex items-center justify-center my-auto">
+        <!-- Сетка созвездия (SVG) -->
+        <svg id="star-map" class="w-full h-full absolute inset-0 z-10 select-none cursor-pointer" viewBox="0 0 400 400">
+          <defs>
+            <filter id="neon-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="neon-glow-thick" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="9" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Здесь JS отрисует линии соединения звезд -->
+          <g id="map-lines"></g>
+          <!-- Звезды -->
+          <g id="map-stars"></g>
+        </svg>
+
+        <!-- Вспомогательные летающие пылинки внутри карты -->
+        <div class="absolute inset-0 stars-bg opacity-30 z-0"></div>
+      </div>
+
+      <!-- Панель управления / Диммеры -->
+      <div class="space-y-4 mt-4 px-2">
+        <div class="bg-space-card/80 border border-space-border rounded-2xl p-4 space-y-4">
+          <!-- Регуляторы по очереди -->
+          <div class="space-y-3" id="sliders-container">
+            <!-- Диммер для каждой звезды генерируется в JS для динамической настройки цветов и значений -->
+          </div>
+        </div>
+
+        <!-- Кнопка генерации созвездия -->
+        <button id="btn-create-map" class="btn-primary w-full py-4.5 bg-slate-800 border border-space-border text-slate-400 rounded-xl text-base sm:text-lg font-bold tracking-wider font-orbitron transition-all duration-300 cursor-not-allowed" disabled>
+          СОЕДИНИТЬ В СОЗВЕЗДИЕ
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. ЭКРАН РЕЗУЛЬТАТОВ -->
+    <section id="screen-results" class="flex-1 flex flex-col justify-between py-6 hidden fade-in">
+      <div class="space-y-6">
+        <!-- Шапка -->
+        <div class="text-center">
+          <span class="text-xs font-bold tracking-[0.2em] text-neon-gold font-orbitron uppercase bg-neon-gold/10 px-4 py-1.5 rounded-full border border-neon-gold/20">Ваше Созвездие Сформировано</span>
+          <h2 class="text-3xl font-bold font-orbitron mt-4 mb-2 text-transparent bg-clip-text bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink uppercase">Ваш Космический Профиль</h2>
+        </div>
+
+        <!-- Мини-копия карты для шеринга -->
+        <div class="relative w-48 h-48 mx-auto rounded-full bg-space-card/60 border border-space-border overflow-hidden flex items-center justify-center shadow-[0_0_20px_rgba(176,38,255,0.15)]">
+          <svg id="result-map-preview" class="w-full h-full" viewBox="0 0 400 400">
+            <defs>
+              <filter id="neon-glow-preview" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="map-lines"></g>
+            <g id="map-stars"></g>
+          </svg>
+          <div class="absolute inset-0 bg-radial-gradient from-transparent to-space-card pointer-events-none"></div>
+        </div>
+
+        <!-- Карточка профиля -->
+        <div class="bg-space-card border border-space-border rounded-2xl p-5 space-y-4 relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-32 h-32 bg-neon-purple rounded-full filter blur-3xl opacity-10"></div>
+
+          <div class="text-center space-y-1.5">
+            <p class="text-sm text-slate-400 uppercase font-orbitron tracking-wider">АРХЕТИП ОЩУЩЕНИЙ</p>
+            <h3 id="profile-title" class="text-2xl font-black font-orbitron text-neon-cyan tracking-wide">Загрузка...</h3>
+          </div>
+
+          <p id="profile-description" class="text-slate-200 text-base leading-relaxed text-center">
+            Расчет вашего космического профиля...
+          </p>
+
+          <!-- Параметры профиля в процентах -->
+          <div class="space-y-2 pt-2 border-t border-space-border/60" id="result-stats">
+            <!-- Сюда добавятся полосы прогресса из JS -->
+          </div>
+        </div>
+
+        <!-- СЕКЦИЯ ТРИПВАЕРА (Персонализированное предложение) -->
+        <div id="tripwire-card" class="bg-gradient-to-b from-space-card to-space-deep border border-neon-pink/30 rounded-2xl p-5 space-y-4 relative overflow-hidden shadow-[0_0_15px_rgba(255,0,127,0.1)]">
+          <!-- Бейдж скидки -->
+          <div class="absolute top-3.5 right-3.5 bg-neon-pink text-white font-orbitron text-xs font-bold px-2.5 py-1 rounded-md shadow-[0_0_8px_#ff007f]">
+            СКИДКА -70%
+          </div>
+
+          <div class="space-y-1">
+            <span class="text-xs text-neon-pink font-bold font-orbitron uppercase tracking-wider">ПЕРСОНАЛЬНОЕ ПРЕДЛОЖЕНИЕ</span>
+            <h4 id="tripwire-title" class="text-xl font-bold text-slate-100">Загрузка...</h4>
+          </div>
+
+          <p id="tripwire-desc" class="text-slate-200 text-sm leading-relaxed">
+            Загрузка описания...
+          </p>
+
+          <!-- Таймер и Цена -->
+          <div class="flex items-center justify-between bg-space-deep/60 rounded-xl p-4 border border-space-border/40">
+            <div class="space-y-1">
+              <span class="text-xs text-slate-500 uppercase font-orbitron">Спец-цена до конца таймера:</span>
+              <div class="flex items-baseline space-x-2">
+                <span class="text-2xl font-black text-neon-gold font-orbitron" id="tripwire-price">490 ₽</span>
+                <span class="text-sm text-slate-500 line-through font-orbitron">1650 ₽</span>
+              </div>
+            </div>
+            <div class="text-right space-y-1">
+              <span class="text-xs text-slate-500 uppercase block font-orbitron">Ссылка сгорит через:</span>
+              <span class="text-base font-bold text-neon-pink font-orbitron" id="countdown-timer">15:00</span>
+            </div>
+          </div>
+
+          <button id="btn-buy-tripwire" class="w-full py-4 bg-gradient-to-r from-neon-pink to-neon-purple rounded-xl text-white text-base font-bold tracking-wider font-orbitron shadow-[0_0_12px_rgba(255,0,127,0.3)] hover:shadow-[0_0_18px_rgba(255,0,127,0.5)] transition-all duration-300 btn-press">
+            ЗАБРАТЬ СЕНСОРНЫЙ КЛЮЧ
+          </button>
+        </div>
+
+        <!-- КНОПКА ЗАПИСИ В ЛИЧКУ (Альтернативное CTA) -->
+        <div class="bg-space-card/60 border border-space-border/80 rounded-2xl p-5 text-center space-y-4">
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Хотите глубже разобраться в своей карте и получить индивидуальный разбор от эксперта-сексолога?
+          </p>
+          <a id="btn-consultation" href="#" target="_blank" class="inline-flex items-center justify-center space-x-3 w-full py-4 bg-transparent border border-neon-cyan/40 hover:border-neon-cyan hover:bg-neon-cyan/5 text-neon-cyan rounded-xl text-sm font-bold font-orbitron tracking-wider transition-all duration-300 btn-press">
+            <i data-lucide="send" class="w-4.5 h-4.5"></i>
+            <span>ОБСУДИТЬ КАРТУ В TELEGRAM</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Кнопка Пройти заново -->
+      <div class="mt-6 px-4">
+        <button id="btn-reset" class="w-full py-3.5 text-sm text-slate-500 hover:text-slate-400 font-bold tracking-wider uppercase transition-all duration-300">
+          Сбросить карту и пройти заново
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Точка входа приложения (ES Module) -->
   <script type="module" src="./js/app.js"></script>
 
 </body>

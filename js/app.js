@@ -1,30 +1,561 @@
 // js/app.js
-// Главная точка входа приложения.
-// Здесь импортируются и собираются все компоненты.
+// Главная точка входа приложения «Созвездие Ощущений».
 
 import { initIcons } from './utils.js';
 
-// Импортируй компоненты по мере их создания:
-// import { renderHeader }   from './components/header.js';
-// import { renderQuiz }     from './components/quiz.js';
-// import { renderLanding }  from './components/landing.js';
+// Состояние приложения
+const state = {
+  screen: 'welcome', // 'welcome' | 'interactive' | 'results'
+  stars: {
+    visual: { 
+      id: 'visual', 
+      name: 'Визуал', 
+      color: '#ff007f', 
+      value: 0, 
+      x: 200, 
+      y: 80, 
+      labelX: 200, 
+      labelY: 52, 
+      textAnchor: 'middle' 
+    },
+    auditory: { 
+      id: 'auditory', 
+      name: 'Слух', 
+      color: '#00f3ff', 
+      value: 0, 
+      x: 314, 
+      y: 163, 
+      labelX: 338, 
+      labelY: 168, 
+      textAnchor: 'start' 
+    },
+    tactile: { 
+      id: 'tactile', 
+      name: 'Тактильность', 
+      color: '#ffd700', 
+      value: 0, 
+      x: 270, 
+      y: 297, 
+      labelX: 285, 
+      labelY: 328, 
+      textAnchor: 'start' 
+    },
+    roles: { 
+      id: 'roles', 
+      name: 'Роли', 
+      color: '#b026ff', 
+      value: 0, 
+      x: 130, 
+      y: 297, 
+      labelX: 115, 
+      labelY: 328, 
+      textAnchor: 'end' 
+    },
+    tech: { 
+      id: 'tech', 
+      name: 'Технологии', 
+      color: '#39ff14', 
+      value: 0, 
+      x: 86, 
+      y: 163, 
+      labelX: 62, 
+      labelY: 168, 
+      textAnchor: 'end' 
+    },
+  },
+  timerInterval: null,
+  timerDuration: 15 * 60, // 15 минут в секундах
+};
+
+// Профили/Архетипы ощущений
+const profiles = {
+  visual: {
+    title: 'Неоновый Эстет',
+    desc: 'Вы воспринимаете удовольствие и близость через визуальную гармонию, образы и эстетику. Для вас критически важна атмосфера: приглушенный неоновый свет, красивые свечи, изысканное белье и зрительный контакт. Внешняя красота момента настраивает вас на глубокое удовольствие.',
+    tripwire: {
+      title: 'Гайд «Эстетика Желаний: Визуальные якоря и атмосфера будуара»',
+      desc: 'Пошаговый гид по созданию чувственного пространства дома. Схемы расстановки света, чек-листы по выбору эстетичного белья, основы визуального флирта и секретные приёмы фотосессий для двоих.',
+    }
+  },
+  auditory: {
+    title: 'Астральный Резонатор',
+    desc: 'Звуки — это ваш персональный ключ к наслаждению. Шепот на ухо, интонации и тембр голоса партнера, ритм дыхания или расслабляющий музыкальный ландшафт действуют на вас сильнее любых прикосновений. Вы цените искренность и словесное выражение чувств.',
+    tripwire: {
+      title: 'Комплект «Голос Наслаждения: Аудиопрактики и разговорник Dirty Talk»',
+      desc: 'Готовые речевые сценарии разной степени смелости, техники управления тоном голоса для возбуждения партнера и 3 авторских саундтрека с лечебными частотами (432Hz и 528Hz).',
+    }
+  },
+  tactile: {
+    title: 'Тактильный Алхимик',
+    desc: 'Ваше тело — невероятно чуткий инструмент. Прикосновения, смена текстур (шелк, латекс, перья), контраст тепла и холода, неспешные поцелуи и профессиональный массаж вызывают у вас фейерверк ощущений. Для вас прелюдия — это не подготовка к близости, а сама близость.',
+    tripwire: {
+      title: 'Мануал «Шелк и Огонь: Искусство сенсорных игр и массажа»',
+      desc: '10 пошаговых парных практик с закрытыми глазами, гид по температурным играм (безопасный воск, лед), а также техники расслабления триггерных точек для максимального раскрытия тела.',
+    }
+  },
+  roles: {
+    title: 'Мастер Ролевых Миров',
+    desc: 'Для вас удовольствие рождается в голове. Смена ролей, игры во власть и подчинение, примерка дерзких образов или разыгрывание тайных сценариев позволяют вам отключить внутреннего контролера, забыть о быте и полностью раскрепоститься.',
+    tripwire: {
+      title: 'Сборник «Театр Ощущений: 10 психологических сценариев для пар»',
+      desc: 'Детальные карточки персонажей, правила психологической безопасности (согласие, стоп-слова), гайд по созданию образов без бюджета и пошаговый план перехода от фантазий к действию.',
+    }
+  },
+  tech: {
+    title: 'Кибер-Сенсорик',
+    desc: 'Вы — исследователь удовольствий нового поколения, открытый к экспериментам. Умные игрушки, девайсы с дистанционным управлением, пульсаторы воздушных волн и технологичные гаджеты делают вашу сексуальную жизнь футуристичной и захватывающей.',
+    tripwire: {
+      title: 'Навигатор «Технологии Оргазма: Честный гид по современным девайсам»',
+      desc: 'Подробный разбор 15 топовых гаджетов на рынке (для мужчин, женщин и пар), инструкции по синхронизации игрушек на расстоянии и сценарии их использования в прелюдии.',
+    }
+  },
+  balanced: {
+    title: 'Космический Странник',
+    desc: 'У вас редкий дар — гармония всех каналов восприятия. Вы не зацикливаетесь на чем-то одном: вам одинаково нужны и визуальная красота будуара, и нежные звуки шепота, и глубина тактильных прикосновений, и игры разума, и новые технологии. Ваша чувственность раскрывается на 100%, когда они переплетаются.',
+    tripwire: {
+      title: 'Издание «Космический Микс: Интегральный гайд по 5 измерениям удовольствия»',
+      desc: 'Универсальное практическое руководство, объединяющее лучшие приемы и упражнения для тренировки каждого из 5 органов чувств и создания вашего авторского ритуала близости.',
+    }
+  }
+};
 
 /**
- * Инициализация и рендер приложения.
+ * Переключение экранов приложения
+ */
+function showScreen(screenName) {
+  state.screen = screenName;
+  
+  // Экраны в DOM
+  const screens = {
+    welcome: document.getElementById('screen-welcome'),
+    interactive: document.getElementById('screen-interactive'),
+    results: document.getElementById('screen-results')
+  };
+
+  // Прячем все
+  Object.values(screens).forEach(el => el.classList.add('hidden'));
+
+  // Показываем нужный
+  screens[screenName].classList.remove('hidden');
+
+  // Дополнительная логика при входе на экран
+  if (screenName === 'interactive') {
+    renderDimmers();
+    drawMap('star-map');
+    window.notibot?.hapticImpact('soft');
+  } else if (screenName === 'results') {
+    const profile = calculateProfile();
+    renderResults(profile);
+    drawMap('result-map-preview', true);
+    startTimer();
+    window.notibot?.hapticNotification('success');
+  } else if (screenName === 'welcome') {
+    resetState();
+  }
+
+  // Обновляем высоту фрейма в Telegram WebApp
+  setTimeout(() => {
+    const height = Math.ceil(document.body.scrollHeight);
+    window.notibot?._sendAction('set_height', { height: height + 60 });
+  }, 100);
+}
+
+/**
+ * Сброс состояния
+ */
+function resetState() {
+  Object.keys(state.stars).forEach(key => {
+    state.stars[key].value = 0;
+  });
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  state.timerDuration = 15 * 60;
+  
+  const btnCreate = document.getElementById('btn-create-map');
+  btnCreate.disabled = true;
+  btnCreate.className = 'btn-primary w-full py-4 bg-slate-800 border border-space-border text-slate-400 rounded-xl font-bold tracking-wider font-orbitron transition-all duration-300 cursor-not-allowed';
+}
+
+/**
+ * Отрисовка диммеров (слайдеров) в интерактивной панели
+ */
+function renderDimmers() {
+  const container = document.getElementById('sliders-container');
+  container.innerHTML = '';
+
+  Object.values(state.stars).forEach(star => {
+    const sliderDiv = document.createElement('div');
+    sliderDiv.className = 'space-y-1';
+    sliderDiv.innerHTML = `
+      <div class="flex justify-between items-center text-sm sm:text-base font-orbitron">
+        <span class="flex items-center space-x-2 font-bold" style="color: ${star.color}">
+          <span class="w-2.5 h-2.5 rounded-full shadow-[0_0_6px_${star.color}]" style="background-color: ${star.color}"></span>
+          <span>${star.name}</span>
+        </span>
+        <span class="text-slate-300 font-bold" id="value-display-${star.id}">${star.value}%</span>
+      </div>
+      <div class="relative flex items-center">
+        <input 
+          type="range" 
+          id="slider-${star.id}" 
+          min="0" 
+          max="100" 
+          value="${star.value}" 
+          class="neon-slider w-full cursor-pointer"
+          style="--slider-color: ${star.color}"
+        />
+      </div>
+    `;
+    container.appendChild(sliderDiv);
+
+    // Слушатель событий слайдера
+    const sliderInput = sliderDiv.querySelector('input[type="range"]');
+    sliderInput.addEventListener('input', (e) => {
+      const prevVal = star.value;
+      const value = parseInt(e.target.value);
+      star.value = value;
+
+      // Обновляем числовое значение на экране
+      document.getElementById(`value-display-${star.id}`).innerText = `${value}%`;
+
+      // Haptic-отдача при переходе порога или изменении значения
+      if (prevVal === 0 && value > 0) {
+        window.notibot?.hapticSelection();
+      } else if (Math.abs(value - prevVal) >= 10) {
+        window.notibot?.hapticImpact('light');
+      }
+
+      // Перерисовываем карту звезд
+      drawMap('star-map');
+
+      // Проверяем, сколько звезд зажжено (значение > 0)
+      updateCreateButtonState();
+    });
+  });
+}
+
+/**
+ * Активация кнопки создания карты при зажигании 2+ звезд
+ */
+function updateCreateButtonState() {
+  const activeCount = Object.values(state.stars).filter(s => s.value > 0).length;
+  const btnCreate = document.getElementById('btn-create-map');
+  const progressEl = document.getElementById('constellation-progress');
+  
+  if (progressEl) {
+    if (activeCount === 0) {
+      progressEl.innerText = "Зажгите звезды на небе или слайдерами (0/5)";
+      progressEl.className = "text-[10px] font-bold text-slate-400 font-orbitron uppercase tracking-wider py-1 px-3 bg-slate-800/50 border border-slate-700/30 rounded-full inline-block transition-all duration-300";
+    } else if (activeCount === 1) {
+      progressEl.innerText = "Зажгите еще хотя бы одну звезду (активно: 1/5)";
+      progressEl.className = "text-[10px] font-bold text-neon-pink font-orbitron uppercase tracking-wider py-1 px-3 bg-neon-pink/10 border border-neon-pink/20 rounded-full inline-block transition-all duration-300 animate-pulse";
+    } else {
+      progressEl.innerText = `Созвездие соткано! Настройте яркость звезд диммерами (${activeCount}/5)`;
+      progressEl.className = "text-[10px] font-bold text-neon-green font-orbitron uppercase tracking-wider py-1 px-3 bg-neon-green/10 border border-neon-green/20 rounded-full inline-block transition-all duration-300";
+    }
+  }
+  
+  if (activeCount >= 2) {
+    btnCreate.disabled = false;
+    btnCreate.className = 'btn-primary w-full py-4 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink rounded-xl text-white font-bold tracking-wider font-orbitron shadow-[0_0_15px_rgba(176,38,255,0.3)] hover:shadow-[0_0_20px_rgba(0,243,255,0.5)] transition-all duration-300 cursor-pointer btn-press';
+  } else {
+    btnCreate.disabled = true;
+    btnCreate.className = 'btn-primary w-full py-4 bg-slate-800 border border-space-border text-slate-400 rounded-xl font-bold tracking-wider font-orbitron transition-all duration-300 cursor-not-allowed';
+  }
+}
+
+/**
+ * Отрисовка созвездия (звезд и соединительных линий) в SVG
+ * @param {string} svgId ID элемента SVG
+ * @param {boolean} isStaticPreview Статичный режим (без кликов)
+ */
+function drawMap(svgId, isStaticPreview = false) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+
+  const linesGroup = svg.querySelector('#map-lines') || svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+  const starsGroup = svg.querySelector('#map-stars') || svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+  
+  linesGroup.id = 'map-lines';
+  starsGroup.id = 'map-stars';
+
+  linesGroup.innerHTML = '';
+  starsGroup.innerHTML = '';
+
+  const starsList = Object.values(state.stars);
+
+  // 1. Рисуем соединительные линии созвездия
+  // Соединяем только те звезды, которые активированы (значение > 0)
+  for (let i = 0; i < starsList.length; i++) {
+    for (let j = i + 1; j < starsList.length; j++) {
+      const s1 = starsList[i];
+      const s2 = starsList[j];
+
+      if (s1.value > 0 && s2.value > 0) {
+        const avgVal = (s1.value + s2.value) / 2;
+        const opacity = 0.2 + (avgVal / 100) * 0.8;
+        const strokeWidth = 1.5 + (avgVal / 100) * 4.0; // Thicker lines
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', s1.x);
+        line.setAttribute('y1', s1.y);
+        line.setAttribute('x2', s2.x);
+        line.setAttribute('y2', s2.y);
+        line.setAttribute('stroke', '#a5b4fc'); // Indigo-300 glow base
+        line.setAttribute('stroke-width', strokeWidth);
+        line.setAttribute('opacity', opacity);
+        line.setAttribute('class', 'constellation-line');
+        
+        // Применяем встроенный в SVG неоновый фильтр
+        const filterId = isStaticPreview ? 'neon-glow-preview' : 'neon-glow';
+        line.setAttribute('filter', `url(#${filterId})`);
+        
+        linesGroup.appendChild(line);
+      }
+    }
+  }
+
+  // 2. Рисуем звезды
+  starsList.forEach(star => {
+    const isAct = star.value > 0;
+    const sizeMultiplier = 1 + (star.value / 100) * 0.7;
+    const baseRadius = isStaticPreview ? 9 : 14; // Larger base radius
+    const radius = baseRadius * sizeMultiplier;
+
+    // Группа для звезды
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    group.setAttribute('class', `star-group ${isAct ? 'star-pulse' : ''}`);
+    group.style.setProperty('--glow-color', star.color);
+
+    // Большой размытый неоновый круг (эффект свечения)
+    if (isAct) {
+      const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      glowCircle.setAttribute('cx', star.x);
+      glowCircle.setAttribute('cy', star.y);
+      glowCircle.setAttribute('r', radius * 3.5);
+      glowCircle.setAttribute('fill', star.color);
+      glowCircle.setAttribute('opacity', (star.value / 100) * 0.28);
+      glowCircle.style.filter = 'blur(12px)';
+      group.appendChild(glowCircle);
+    }
+
+    // Тонкое внешнее кольцо
+    const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    outerRing.setAttribute('cx', star.x);
+    outerRing.setAttribute('cy', star.y);
+    outerRing.setAttribute('r', radius * (isAct ? 1.4 : 1.25));
+    outerRing.setAttribute('fill', 'none');
+    outerRing.setAttribute('stroke', isAct ? star.color : 'rgba(255, 255, 255, 0.15)');
+    outerRing.setAttribute('stroke-width', isAct ? '2.5' : '1.5'); // Thicker rings
+    outerRing.style.transition = 'all 0.3s ease';
+    group.appendChild(outerRing);
+
+    // Центральное ядро звезды
+    const coreCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    coreCircle.setAttribute('cx', star.x);
+    coreCircle.setAttribute('cy', star.y);
+    coreCircle.setAttribute('r', radius * 0.7);
+    coreCircle.setAttribute('fill', isAct ? '#ffffff' : '#475569');
+    coreCircle.setAttribute('class', 'star-node');
+    if (isAct) {
+      // Использовать SVG фильтр для свечения ядра звезды
+      const filterId = isStaticPreview ? 'neon-glow-preview' : 'neon-glow-thick';
+      coreCircle.setAttribute('filter', `url(#${filterId})`);
+    }
+    coreCircle.style.transition = 'all 0.3s ease';
+    group.appendChild(coreCircle);
+
+    // Текстовая подпись к звезде
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', star.labelX);
+    label.setAttribute('y', star.labelY);
+    label.setAttribute('text-anchor', star.textAnchor);
+    label.setAttribute('class', `star-label ${isAct ? 'active' : ''}`);
+    label.textContent = star.name;
+    group.appendChild(label);
+
+    // Интерактивность для клика на звезду (только в основном режиме)
+    if (!isStaticPreview) {
+      group.style.cursor = 'pointer';
+      group.addEventListener('click', () => {
+        // Если звезда не горит, зажигаем ее на 50%
+        // Если горит, то тушим (в 0)
+        const targetValue = star.value > 0 ? 0 : 50;
+        star.value = targetValue;
+
+        // Синхронизируем со слайдером
+        const slider = document.getElementById(`slider-${star.id}`);
+        if (slider) {
+          slider.value = targetValue;
+          document.getElementById(`value-display-${star.id}`).innerText = `${targetValue}%`;
+        }
+
+        window.notibot?.hapticSelection();
+        drawMap(svgId);
+        updateCreateButtonState();
+      });
+    }
+
+    starsGroup.appendChild(group);
+  });
+}
+
+/**
+ * Логика вычисления доминирующего профиля
+ */
+function calculateProfile() {
+  const starsList = Object.values(state.stars);
+  
+  // Находим максимальное и второе максимальное значение
+  const sorted = [...starsList].sort((a, b) => b.value - a.value);
+  const maxVal = sorted[0].value;
+  const secondVal = sorted[1].value;
+
+  // Если все по нулям (профилактика)
+  if (maxVal === 0) {
+    return 'balanced';
+  }
+
+  // Если разница между первым и вторым меньше 15 процентов — считаем профиль сбалансированным
+  if ((maxVal - secondVal) < 15) {
+    return 'balanced';
+  }
+
+  return sorted[0].id;
+}
+
+/**
+ * Вывод результатов и заполнение трипваера
+ */
+function renderResults(dominantId) {
+  const profile = profiles[dominantId] || profiles.balanced;
+  
+  // 1. Тексты
+  document.getElementById('profile-title').innerText = profile.title;
+  document.getElementById('profile-description').innerText = profile.desc;
+  
+  document.getElementById('tripwire-title').innerText = profile.tripwire.title;
+  document.getElementById('tripwire-desc').innerText = profile.tripwire.desc;
+
+  // 2. Отрисовка полос прогресса в карточке
+  const statsContainer = document.getElementById('result-stats');
+  statsContainer.innerHTML = '';
+  
+  Object.values(state.stars).forEach(star => {
+    const percent = star.value;
+    const statRow = document.createElement('div');
+    statRow.className = 'space-y-1';
+    statRow.innerHTML = `
+      <div class="flex justify-between items-center text-xs sm:text-sm font-orbitron">
+        <span class="text-slate-300 font-medium">${star.name}</span>
+        <span class="font-bold text-slate-100">${percent}%</span>
+      </div>
+      <div class="h-1.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/20">
+        <div class="h-full rounded-full transition-all duration-1000" 
+             style="width: ${percent}%; background-color: ${star.color}; box-shadow: 0 0 8px ${star.color}">
+        </div>
+      </div>
+    `;
+    statsContainer.appendChild(statRow);
+  });
+
+  // 3. Формирование ссылки для записи в Telegram
+  // Составляем текст сообщения с процентами
+  const breakdown = Object.values(state.stars)
+    .map(s => `${s.name}: ${s.value}%`)
+    .join(', ');
+  
+  const textMessage = `Привет! Моя космическая карта желаний: ${breakdown} (Профиль: ${profile.title}). Хочу получить разбор моей карты желаний и записаться на консультацию!`;
+  
+  const consultantBot = 'your_consultant_username'; // Сюда подставьте нужный никнейм/бота
+  const tgLink = `https://t.me/${consultantBot}?text=${encodeURIComponent(textMessage)}`;
+  
+  const btnConsultation = document.getElementById('btn-consultation');
+  btnConsultation.href = tgLink;
+
+  // Вешаем клик, открывающий ссылку через Notibot Bridge (если активен)
+  btnConsultation.onclick = (e) => {
+    if (window.notibot && typeof window.notibot.openLink === 'function') {
+      e.preventDefault();
+      window.notibot.openLink(tgLink);
+    }
+  };
+
+  // Поведение для трипваер-кнопки
+  const btnBuy = document.getElementById('btn-buy-tripwire');
+  const payLink = 'https://notibot.ru/pay/tripwire_placeholder'; // Ссылка на оплату/трипваер
+  btnBuy.onclick = (e) => {
+    window.notibot?.hapticImpact('medium');
+    if (window.notibot && typeof window.notibot.openLink === 'function') {
+      e.preventDefault();
+      window.notibot.openLink(payLink);
+    } else {
+      window.open(payLink, '_blank');
+    }
+  };
+}
+
+/**
+ * Таймер обратного отсчета для трипваера (15 минут)
+ */
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+
+  const timerDisplay = document.getElementById('countdown-timer');
+
+  const updateDisplay = () => {
+    const minutes = Math.floor(state.timerDuration / 60);
+    const seconds = state.timerDuration % 60;
+    
+    const minStr = String(minutes).padStart(2, '0');
+    const secStr = String(seconds).padStart(2, '0');
+    
+    timerDisplay.innerText = `${minStr}:${secStr}`;
+
+    if (state.timerDuration <= 0) {
+      clearInterval(state.timerInterval);
+      // При окончании таймера прячем карту скидки или меняем кнопку
+      document.getElementById('tripwire-card').style.opacity = '0.5';
+      timerDisplay.innerText = 'СКИДКА ИСТЕКЛА';
+      timerDisplay.className = 'text-[9px] font-bold text-slate-500 font-orbitron';
+    }
+    
+    state.timerDuration--;
+  };
+
+  updateDisplay();
+  state.timerInterval = setInterval(updateDisplay, 1000);
+}
+
+/**
+ * Инициализация всех обработчиков кликов при старте
+ */
+function initEvents() {
+  // Начать
+  document.getElementById('btn-start').addEventListener('click', () => {
+    showScreen('interactive');
+  });
+
+  // Создать карту
+  document.getElementById('btn-create-map').addEventListener('click', () => {
+    showScreen('results');
+  });
+
+  // Начать сначала
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    showScreen('welcome');
+  });
+}
+
+/**
+ * Точка запуска
  */
 function initApp() {
-  const appEl = document.getElementById('app');
-
-  appEl.innerHTML = `
-    <main class="max-w-xl mx-auto px-6 pt-8 pb-8 safe-top safe-bottom fade-in">
-      <h1 class="text-2xl font-bold mb-2">My Vibe App</h1>
-      <p style="color: var(--color-muted)" class="text-sm">
-        Проект готов. Попроси агента создать что угодно — квиз, лендинг, игру…
-      </p>
-    </main>
-  `;
-
+  initEvents();
   initIcons();
+  showScreen('welcome');
 }
 
 // Запуск

@@ -1,113 +1,189 @@
-/* ===========================================
-   styles.css — Базовые стили проекта
-   Tailwind utilities — в HTML/JS разметке.
-   Здесь: CSS-переменные, анимации, утилиты.
-   =========================================== */
+/* ==========================================================================
+   styles.css — Космическая тема и неоновые эффекты для «Созвездия Ощущений»
+   ========================================================================== */
 
-/* ── Переменные темы ─────────────────────────
-   По умолчанию — светлая тема.
-   При подключении Notibot Bridge эти значения
-   перезаписываются из app.colors автоматически.
-   ────────────────────────────────────────── */
 :root {
-  --color-bg:      #ffffff;
-  --color-text:    #0f172a;
-  --color-muted:   #64748b;
-  --color-accent:  #6366f1;
-  --color-surface: rgba(0, 0, 0, 0.04);
-  --color-border:  rgba(0, 0, 0, 0.08);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg:      #0f172a;
-    --color-text:    #f1f5f9;
-    --color-muted:   #94a3b8;
-    --color-accent:  #818cf8;
-    --color-surface: rgba(255, 255, 255, 0.06);
-    --color-border:  rgba(255, 255, 255, 0.1);
-  }
-}
-
-/* ── Базовые стили ───────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
+  --color-bg:      #070714;
+  --color-text:    #f1f5f9;
+  --color-muted:   #94a3b8;
+  --color-accent:  #b026ff;
+  --color-surface: rgba(11, 12, 32, 0.6);
+  --color-border:  rgba(30, 31, 56, 0.6);
+  
+  /* Неоновые цвета */
+  --neon-pink:    #ff007f;
+  --neon-cyan:    #00f3ff;
+  --neon-purple:  #b026ff;
+  --neon-gold:    #ffd700;
+  --neon-green:   #39ff14;
 }
 
 body {
   margin: 0;
   padding: 0;
   font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
   background-color: var(--color-bg);
   color: var(--color-text);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── Safe Areas (iOS) ────────────────────── */
 .safe-top    { padding-top:    env(safe-area-inset-top,    0px); }
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-/* ── Анимации ────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1;   }
-  50%       { opacity: 0.5; }
-}
-
-.fade-in   { animation: fadeIn  0.35s ease forwards; }
-.slide-up  { animation: slideUp 0.4s  ease forwards; }
-.pulse     { animation: pulse   1.5s  ease infinite; }
-
-/* ── Эффект нажатия на кнопки ────────────── */
+/* ── Эффекты нажатия на кнопки ────────────── */
 .btn-press {
-  transition: transform 0.1s ease, opacity 0.1s ease;
+  transition: transform 0.1s ease, opacity 0.1s ease, filter 0.2s ease;
   cursor: pointer;
 }
 .btn-press:active {
   transform: scale(0.96);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
-/* ── Переиспользуемые UI-блоки ───────────── */
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 16px;
+/* ── Анимации переходов ────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.btn-primary {
-  display: block;
-  width: 100%;
-  padding: 14px 24px;
-  background: var(--color-accent);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 600;
-  border: none;
-  border-radius: 14px;
+/* ── Звездный космический фон (Многослойный) ── */
+.stars-bg {
+  background-image: 
+    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+    radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+  background-size: 550px 550px, 350px 350px, 250px 250px;
+  background-position: 0 0, 40px 60px, 130px 270px;
+  animation: backgroundScroll 120s linear infinite;
+}
+
+@keyframes backgroundScroll {
+  from { background-position: 0 0, 40px 60px, 130px 270px; }
+  to   { background-position: 550px 550px, 390px 410px, 380px 820px; }
+}
+
+.nebula-bg {
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(176, 38, 255, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255, 0, 127, 0.12) 0%, transparent 60%);
+  filter: blur(40px);
+}
+
+/* ── Логотип / Центральный элемент ────────── */
+.logo-glow {
+  box-shadow: 0 0 20px rgba(0, 243, 255, 0.1),
+              inset 0 0 15px rgba(0, 243, 255, 0.05);
+}
+
+/* ── Элементы карты звездного неба (SVG) ───── */
+.star-node {
+  transition: r 0.3s ease, fill 0.3s ease, stroke-width 0.3s ease;
   cursor: pointer;
-  transition: transform 0.1s ease, opacity 0.1s ease;
-}
-.btn-primary:active {
-  transform: scale(0.97);
-  opacity: 0.9;
 }
 
-.divider {
-  height: 1px;
-  background: var(--color-border);
-  margin: 16px 0;
+.star-label {
+  font-family: 'Orbitron', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  fill: #94a3b8;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.star-label.active {
+  fill: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  filter: drop-shadow(0 0 6px var(--glow-color));
+}
+
+.constellation-line {
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease, stroke-dashoffset 0.3s ease;
+}
+
+/* Анимация пульсации активной звезды */
+@keyframes pulseGlow {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--glow-color)) brightness(1); }
+  50%      { filter: drop-shadow(0 0 12px var(--glow-color)) brightness(1.2); }
+}
+
+.star-pulse {
+  animation: pulseGlow 2.5s ease-in-out infinite;
+}
+
+/* ── Кастомные неоновые слайдеры (Диммеры) ── */
+input[type="range"].neon-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #1e1f38;
+  border-radius: 9999px;
+  outline: none;
+  transition: background 0.3s ease;
+  position: relative;
+}
+
+/* Настройка цвета ползунка через CSS переменные в JS */
+input[type="range"].neon-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  border-radius: 9999px;
+}
+
+input[type="range"].neon-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+  margin-top: -6px; /* центрирование */
+  border: 2px solid var(--slider-color, #a1a1aa);
+  box-shadow: 0 0 10px var(--slider-color, #a1a1aa);
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+input[type="range"].neon-slider::-webkit-slider-thumb:active {
+  transform: scale(1.3);
+  box-shadow: 0 0 15px var(--slider-color), 0 0 25px var(--slider-color);
+}
+
+/* Для Firefox */
+input[type="range"].neon-slider::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+  border: 2px solid var(--slider-color, #a1a1aa);
+  box-shadow: 0 0 10px var(--slider-color, #a1a1aa);
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+input[type="range"].neon-slider::-moz-range-thumb:active {
+  transform: scale(1.3);
+  box-shadow: 0 0 15px var(--slider-color), 0 0 25px var(--slider-color);
+}
+
+/* ── Различные градиенты и размытия ────────── */
+.bg-radial-gradient {
+  background: radial-gradient(circle, var(--tw-gradient-stops));
+}
+
+/* Спин-анимация для фонового элемента */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spinSlow 30s linear infinite;
 }
