@@ -13,9 +13,9 @@ const state = {
       color: '#ff007f', 
       value: 0, 
       x: 200, 
-      y: 80, 
+      y: 105, 
       labelX: 200, 
-      labelY: 52, 
+      labelY: 72, 
       textAnchor: 'middle' 
     },
     auditory: { 
@@ -23,10 +23,10 @@ const state = {
       name: 'Слух', 
       color: '#00f3ff', 
       value: 0, 
-      x: 314, 
-      y: 163, 
-      labelX: 338, 
-      labelY: 168, 
+      x: 290, 
+      y: 171, 
+      labelX: 312, 
+      labelY: 174, 
       textAnchor: 'start' 
     },
     tactile: { 
@@ -34,10 +34,10 @@ const state = {
       name: 'Тактильность', 
       color: '#ffd700', 
       value: 0, 
-      x: 270, 
-      y: 297, 
-      labelX: 285, 
-      labelY: 328, 
+      x: 256, 
+      y: 277, 
+      labelX: 270, 
+      labelY: 304, 
       textAnchor: 'start' 
     },
     roles: { 
@@ -45,10 +45,10 @@ const state = {
       name: 'Роли', 
       color: '#b026ff', 
       value: 0, 
-      x: 130, 
-      y: 297, 
-      labelX: 115, 
-      labelY: 328, 
+      x: 144, 
+      y: 277, 
+      labelX: 130, 
+      labelY: 304, 
       textAnchor: 'end' 
     },
     tech: { 
@@ -56,10 +56,10 @@ const state = {
       name: 'Технологии', 
       color: '#39ff14', 
       value: 0, 
-      x: 86, 
-      y: 163, 
-      labelX: 62, 
-      labelY: 168, 
+      x: 110, 
+      y: 171, 
+      labelX: 88, 
+      labelY: 174, 
       textAnchor: 'end' 
     },
   },
