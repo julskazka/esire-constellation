@@ -51,20 +51,17 @@ body {
   animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* ── Звездный космический фон (Многослойный) ── */
+/* ── Звездный космический фон (Многослойный, динамический) ── */
 .stars-bg {
-  background-image: 
-    radial-gradient(#ffffff, rgba(255,255,255,.8) 1px, transparent 2px),
-    radial-gradient(#ffffff, rgba(255,255,255,.6) 1.5px, transparent 3px),
-    radial-gradient(#ffffff, rgba(255,255,255,.4) 1px, transparent 2px);
-  background-size: 250px 250px, 180px 180px, 120px 120px;
-  background-position: 0 0, 30px 40px, 70px 90px;
-  animation: backgroundScroll 160s linear infinite;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
 }
 
-@keyframes backgroundScroll {
-  from { background-position: 0 0, 40px 60px, 130px 270px; }
-  to   { background-position: 550px 550px, 390px 410px, 380px 820px; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50%      { opacity: 1; transform: scale(1.2); }
 }
 
 .nebula-bg {
@@ -123,7 +120,7 @@ body {
 input[type="range"].neon-slider {
   -webkit-appearance: none;
   width: 100%;
-  height: 6px;
+  height: 8px;
   background: #1e1f38;
   border-radius: 9999px;
   outline: none;
@@ -134,44 +131,44 @@ input[type="range"].neon-slider {
 /* Настройка цвета ползунка через CSS переменные в JS */
 input[type="range"].neon-slider::-webkit-slider-runnable-track {
   width: 100%;
-  height: 6px;
+  height: 8px;
   cursor: pointer;
   border-radius: 9999px;
 }
 
 input[type="range"].neon-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 50%;
   background: #ffffff;
   cursor: pointer;
-  margin-top: -6px; /* центрирование */
+  margin-top: -8px; /* центрирование */
   border: 2px solid var(--slider-color, #a1a1aa);
-  box-shadow: 0 0 10px var(--slider-color, #a1a1aa);
+  box-shadow: 0 0 12px var(--slider-color, #a1a1aa);
   transition: transform 0.1s ease, box-shadow 0.2s ease;
 }
 
 input[type="range"].neon-slider::-webkit-slider-thumb:active {
-  transform: scale(1.3);
-  box-shadow: 0 0 15px var(--slider-color), 0 0 25px var(--slider-color);
+  transform: scale(1.25);
+  box-shadow: 0 0 18px var(--slider-color), 0 0 28px var(--slider-color);
 }
 
 /* Для Firefox */
 input[type="range"].neon-slider::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
+  height: 24px;
+  width: 24px;
   border-radius: 50%;
   background: #ffffff;
   cursor: pointer;
   border: 2px solid var(--slider-color, #a1a1aa);
-  box-shadow: 0 0 10px var(--slider-color, #a1a1aa);
+  box-shadow: 0 0 12px var(--slider-color, #a1a1aa);
   transition: transform 0.1s ease, box-shadow 0.2s ease;
 }
 
 input[type="range"].neon-slider::-moz-range-thumb:active {
-  transform: scale(1.3);
-  box-shadow: 0 0 15px var(--slider-color), 0 0 25px var(--slider-color);
+  transform: scale(1.25);
+  box-shadow: 0 0 18px var(--slider-color), 0 0 28px var(--slider-color);
 }
 
 /* ── Различные градиенты и размытия ────────── */

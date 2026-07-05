@@ -201,12 +201,12 @@ function renderDimmers() {
     const sliderDiv = document.createElement('div');
     sliderDiv.className = 'space-y-1';
     sliderDiv.innerHTML = `
-      <div class="flex justify-between items-center text-sm sm:text-base font-orbitron">
-        <span class="flex items-center space-x-2 font-bold" style="color: ${star.color}">
-          <span class="w-2.5 h-2.5 rounded-full shadow-[0_0_6px_${star.color}]" style="background-color: ${star.color}"></span>
+      <div class="flex justify-between items-center text-base sm:text-lg font-orbitron mb-1">
+        <span class="flex items-center space-x-2.5 font-black uppercase tracking-wider" style="color: ${star.color}">
+          <span class="w-3 h-3 rounded-full shadow-[0_0_8px_${star.color}]" style="background-color: ${star.color}"></span>
           <span>${star.name}</span>
         </span>
-        <span class="text-slate-300 font-bold" id="value-display-${star.id}">${star.value}%</span>
+        <span class="text-slate-200 font-black" id="value-display-${star.id}">${star.value}%</span>
       </div>
       <div class="relative flex items-center">
         <input 
@@ -572,11 +572,63 @@ function initEvents() {
 }
 
 /**
+ * Динамическое создание фоновых звезд случайного размера, цвета и скорости мерцания
+ * (убирает эффект "сетки" и делает космос естественным и глубоким)
+ */
+function createBackgroundStars() {
+  const container = document.querySelector('.stars-bg');
+  if (!container) return;
+  container.innerHTML = '';
+  
+  const count = 90;
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('div');
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const size = Math.random() * 2.2 + 0.6; // размер от 0.6px до 2.8px
+    const opacity = Math.random() * 0.75 + 0.25; // непрозрачность от 0.25 до 1.0
+    
+    // Разные цвета звезд: 70% белые, 15% нежно-голубые, 15% бледно-золотые
+    let color = '#ffffff';
+    const rand = Math.random();
+    if (rand < 0.15) {
+      color = '#a5f3fc'; // нежно-голубой
+    } else if (rand < 0.3) {
+      color = '#fef08a'; // бледно-золотой
+    }
+    
+    star.style.position = 'absolute';
+    star.style.left = `${x}%`;
+    star.style.top = `${y}%`;
+    star.style.width = `${size}px`;
+    star.style.height = `${size}px`;
+    star.style.backgroundColor = color;
+    star.style.borderRadius = '50%';
+    star.style.opacity = opacity;
+    star.style.pointerEvents = 'none';
+    
+    // Легкое свечение для более крупных звезд
+    if (size > 1.8) {
+      star.style.boxShadow = `0 0 5px ${color}`;
+    }
+    
+    // Анимация мерцания (случайная скорость и задержка старта)
+    const duration = Math.random() * 4 + 2.5; // от 2.5s до 6.5s
+    const delay = Math.random() * 5; // от 0s до 5s
+    star.style.animation = `twinkle ${duration}s ease-in-out infinite`;
+    star.style.animationDelay = `${delay}s`;
+    
+    container.appendChild(star);
+  }
+}
+
+/**
  * Точка запуска
  */
 function initApp() {
   initEvents();
   initIcons();
+  createBackgroundStars();
   showScreen('welcome');
 }
 
