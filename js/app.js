@@ -468,15 +468,15 @@ function renderResults(dominantId) {
   Object.values(state.stars).forEach(star => {
     const percent = star.value;
     const statRow = document.createElement('div');
-    statRow.className = 'space-y-1';
+    statRow.className = 'space-y-1.5';
     statRow.innerHTML = `
-      <div class="flex justify-between items-center text-xs sm:text-sm font-orbitron">
-        <span class="text-slate-300 font-medium">${star.name}</span>
-        <span class="font-bold text-slate-100">${percent}%</span>
+      <div class="flex justify-between items-center text-sm sm:text-base font-orbitron">
+        <span class="font-bold uppercase tracking-wider text-xs sm:text-sm" style="color: ${star.color}">${star.name}</span>
+        <span class="font-black text-slate-100">${percent}%</span>
       </div>
-      <div class="h-1.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/20">
+      <div class="h-2.5 w-full bg-space-deep rounded-full overflow-hidden border border-space-border/40">
         <div class="h-full rounded-full transition-all duration-1000" 
-             style="width: ${percent}%; background-color: ${star.color}; box-shadow: 0 0 8px ${star.color}">
+             style="width: ${percent}%; background-color: ${star.color}; box-shadow: 0 0 12px ${star.color}">
         </div>
       </div>
     `;
