@@ -192,7 +192,7 @@ function resetState() {
   
   const btnCreate = document.getElementById('btn-create-map');
   btnCreate.disabled = true;
-  btnCreate.className = 'btn-primary w-full py-4 bg-slate-800 border border-space-border text-slate-400 rounded-xl font-bold tracking-wider font-orbitron transition-all duration-300 cursor-not-allowed';
+  btnCreate.className = 'btn-primary w-full py-5 bg-slate-800 border border-space-border text-slate-400 rounded-2xl text-lg sm:text-xl font-bold tracking-widest font-orbitron transition-all duration-300 cursor-not-allowed';
 }
 
 /**
@@ -322,10 +322,10 @@ function updateCreateButtonState() {
   
   if (activeCount >= 2) {
     btnCreate.disabled = false;
-    btnCreate.className = 'btn-primary w-full py-4 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink rounded-xl text-white font-bold tracking-wider font-orbitron shadow-[0_0_15px_rgba(176,38,255,0.3)] hover:shadow-[0_0_20px_rgba(0,243,255,0.5)] transition-all duration-300 cursor-pointer btn-press';
+    btnCreate.className = 'btn-primary w-full py-5 bg-gradient-to-r from-neon-cyan via-neon-purple to-neon-pink rounded-2xl text-white text-lg sm:text-xl font-black tracking-widest font-orbitron shadow-[0_0_20px_rgba(176,38,255,0.45)] hover:shadow-[0_0_30px_rgba(0,243,255,0.7)] transition-all duration-300 cursor-pointer btn-press';
   } else {
     btnCreate.disabled = true;
-    btnCreate.className = 'btn-primary w-full py-4 bg-slate-800 border border-space-border text-slate-400 rounded-xl font-bold tracking-wider font-orbitron transition-all duration-300 cursor-not-allowed';
+    btnCreate.className = 'btn-primary w-full py-5 bg-slate-800 border border-space-border text-slate-400 rounded-2xl text-lg sm:text-xl font-bold tracking-widest font-orbitron transition-all duration-300 cursor-not-allowed';
   }
 }
 
