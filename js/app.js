@@ -333,7 +333,7 @@ function drawMap(svgId, isStaticPreview = false) {
   starsList.forEach(star => {
     const isAct = star.value > 0;
     const sizeMultiplier = 1 + (star.value / 100) * 0.7;
-    const baseRadius = isStaticPreview ? 9 : 14; // Larger base radius
+    const baseRadius = isStaticPreview ? 10 : 16; // Larger base radius
     const radius = baseRadius * sizeMultiplier;
 
     // Группа для звезды
@@ -346,7 +346,7 @@ function drawMap(svgId, isStaticPreview = false) {
       const glowCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       glowCircle.setAttribute('cx', star.x);
       glowCircle.setAttribute('cy', star.y);
-      glowCircle.setAttribute('r', radius * 3.5);
+      glowCircle.setAttribute('r', radius * 3.8);
       glowCircle.setAttribute('fill', star.color);
       glowCircle.setAttribute('opacity', (star.value / 100) * 0.28);
       glowCircle.style.filter = 'blur(12px)';
@@ -357,9 +357,10 @@ function drawMap(svgId, isStaticPreview = false) {
     const outerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     outerRing.setAttribute('cx', star.x);
     outerRing.setAttribute('cy', star.y);
-    outerRing.setAttribute('r', radius * (isAct ? 1.4 : 1.25));
+    outerRing.setAttribute('r', radius * (isAct ? 1.45 : 1.3));
     outerRing.setAttribute('fill', 'none');
-    outerRing.setAttribute('stroke', isAct ? star.color : 'rgba(255, 255, 255, 0.15)');
+    outerRing.setAttribute('stroke', star.color);
+    outerRing.setAttribute('opacity', isAct ? '1' : '0.35');
     outerRing.setAttribute('stroke-width', isAct ? '2.5' : '1.5'); // Thicker rings
     outerRing.style.transition = 'all 0.3s ease';
     group.appendChild(outerRing);
@@ -369,7 +370,10 @@ function drawMap(svgId, isStaticPreview = false) {
     coreCircle.setAttribute('cx', star.x);
     coreCircle.setAttribute('cy', star.y);
     coreCircle.setAttribute('r', radius * 0.7);
-    coreCircle.setAttribute('fill', isAct ? '#ffffff' : '#475569');
+    coreCircle.setAttribute('fill', isAct ? '#ffffff' : '#0b0c20'); // Dark space fill when inactive
+    coreCircle.setAttribute('stroke', star.color);
+    coreCircle.setAttribute('stroke-width', isAct ? '0' : '2');
+    coreCircle.setAttribute('opacity', isAct ? '1' : '0.6');
     coreCircle.setAttribute('class', 'star-node');
     if (isAct) {
       // Использовать SVG фильтр для свечения ядра звезды
@@ -386,18 +390,23 @@ function drawMap(svgId, isStaticPreview = false) {
     label.setAttribute('text-anchor', star.textAnchor);
     label.setAttribute('class', `star-label ${isAct ? 'active' : ''}`);
     label.textContent = star.name;
+    // Устанавливаем переменную цвета свечения для подписи
+    label.style.setProperty('--glow-color', star.color);
     group.appendChild(label);
 
-    // Интерактивность для клика на звезду (только в основном режиме)
+    // Интерактивная невидимая область для клика (Hit Target)
     if (!isStaticPreview) {
-      group.style.cursor = 'pointer';
-      group.addEventListener('click', () => {
-        // Если звезда не горит, зажигаем ее на 50%
-        // Если горит, то тушим (в 0)
+      const hitTarget = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      hitTarget.setAttribute('cx', star.x);
+      hitTarget.setAttribute('cy', star.y);
+      hitTarget.setAttribute('r', 32); // Huge click target
+      hitTarget.setAttribute('fill', 'transparent');
+      hitTarget.setAttribute('style', 'cursor: pointer; -webkit-tap-highlight-color: transparent;');
+      
+      hitTarget.addEventListener('click', () => {
         const targetValue = star.value > 0 ? 0 : 50;
         star.value = targetValue;
 
-        // Синхронизируем со слайдером
         const slider = document.getElementById(`slider-${star.id}`);
         if (slider) {
           slider.value = targetValue;
@@ -408,6 +417,7 @@ function drawMap(svgId, isStaticPreview = false) {
         drawMap(svgId);
         updateCreateButtonState();
       });
+      group.appendChild(hitTarget);
     }
 
     starsGroup.appendChild(group);
